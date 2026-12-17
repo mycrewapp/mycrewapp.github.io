@@ -1,0 +1,69 @@
+@font-face { font-family: "Bricolage"; src: url("/fonts/BricolageGrotesque-ExtraBold.ttf"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Bricolage"; src: url("/fonts/BricolageGrotesque-SemiBold.ttf"); font-weight: 600; font-display: swap; }
+:root { --cobalt: #2F4BFF; --deep: #1C2DB5; --lime: #E4F46B; --ink: #141414; --cream: #FFFDF7; --paper: #F4EFE2; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--cobalt); }
+body { font-family: "Bricolage", -apple-system, system-ui, sans-serif; color: #fff; overflow-x: hidden; }
+img { display: block; }
+
+/* Paper grain over everything cobalt */
+.grain { position: relative; background: var(--cobalt); }
+.grain::after { content: ""; position: absolute; inset: 0; background: url("/img/grain.png"); opacity: .55; mix-blend-mode: multiply; pointer-events: none; }
+.grain > * { position: relative; z-index: 1; }
+
+.wrap { max-width: 440px; margin: 0 auto; padding: 0 22px; }
+
+/* Taped prints and cut-outs */
+.print { background: var(--cream); padding: 8px 8px 14px; box-shadow: 0 6px 14px rgba(0,0,0,.28); position: absolute; }
+.print img { width: 100%; height: 100%; object-fit: cover; }
+.print i { position: absolute; top: -10px; left: 50%; width: 64px; height: 18px; margin-left: -32px; background: rgba(255,255,255,.78); box-shadow: 0 1px 1px rgba(0,0,0,.12); transform: rotate(-6deg); }
+.print small { position: absolute; left: 10px; bottom: 2px; color: var(--ink); font-size: 13px; font-weight: 800; }
+.cut { position: absolute; filter: drop-shadow(2px 6px 4px rgba(0,0,0,.3)); }
+
+/* Torn paper strip label */
+.strip { display: inline-block; background: var(--cream); color: var(--ink); font-weight: 800; letter-spacing: -.3px; padding: 9px 15px; box-shadow: 0 3px 5px rgba(0,0,0,.2); }
+.strip.lime { background: var(--lime); }
+
+.poster { font-weight: 800; line-height: .86; letter-spacing: -2px; font-size: 58px; }
+.poster span { display: block; }
+.poster .lime { color: var(--lime); }
+.marker { display: block; width: 230px; height: 18px; margin-top: 6px; overflow: visible; }
+.marker path { fill: none; stroke: var(--lime); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 320; }
+
+.ticket { background: var(--cream); color: var(--ink); padding: 16px; display: flex; gap: 14px; align-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.face { width: 60px; height: 60px; border-radius: 17px; background: var(--deep); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 28px; flex: none; transform: rotate(-4deg); }
+.ticket b { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.4px; }
+.ticket span { font-size: 14px; color: #6b6b6b; font-weight: 600; }
+
+.btn { display: block; text-align: center; text-decoration: none; font-weight: 800; font-size: 20px; padding: 19px; border-radius: 999px; background: var(--lime); color: var(--ink); box-shadow: 0 6px 0 #b9c84a; transition: transform .12s, box-shadow .12s; }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b9c84a; }
+.btn.ghost { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.55); box-shadow: none; font-size: 16px; padding: 14px; }
+.note { font-size: 13px; color: rgba(255,255,255,.75); text-align: center; font-weight: 600; }
+
+/* Cream bottom sheet */
+.sheet { background: var(--paper); color: var(--ink); padding: 46px 0 50px; margin-top: 10px; }
+.sheet h2 { font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: .95; margin: 18px 0 22px; }
+.row { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.row img { width: 74px; flex: none; filter: drop-shadow(2px 5px 3px rgba(0,0,0,.25)); }
+.row p { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.row p b { font-weight: 800; }
+
+/* Motion */
+.slap { opacity: 0; animation: slap .55s cubic-bezier(.2,1.4,.4,1) forwards; }
+@keyframes slap { from { opacity: 0; transform: scale(1.35) rotate(calc(var(--r, 0deg) + 9deg)); } to { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); } }
+.rise { opacity: 0; animation: rise .6s cubic-bezier(.2,.9,.3,1.2) forwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.draw path { animation: draw .5s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+/* Stop-motion jiggle, like the intro cut-outs */
+.jiggle { animation: jiggle 1.4s steps(1) infinite; }
+@keyframes jiggle { 0% { transform: rotate(var(--r,0deg)); } 20% { transform: rotate(calc(var(--r,0deg) + 1.5deg)) translateY(1px); } 40% { transform: rotate(calc(var(--r,0deg) - 1deg)) translateY(-1px); } 60% { transform: rotate(calc(var(--r,0deg) + .8deg)) translateY(2px); } 80% { transform: rotate(calc(var(--r,0deg) - 1.6deg)); } }
+.float { animation: float 5s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-8px) rotate(var(--r,0deg)); } }
+.reveal { opacity: 0; transform: translateY(30px) rotate(var(--r,0deg)); transition: opacity .5s, transform .6s cubic-bezier(.2,1.3,.4,1); }
+.reveal.on { opacity: 1; transform: rotate(var(--r,0deg)); }
+@media (prefers-reduced-motion: reduce) {
+  .slap, .rise, .reveal { animation: none !important; opacity: 1 !important; transform: rotate(var(--r,0deg)) !important; transition: none; }
+  .jiggle, .float { animation: none; }
+  .marker path { stroke-dashoffset: 0; animation: none; }
+}

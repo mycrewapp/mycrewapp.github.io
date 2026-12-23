@@ -38,7 +38,7 @@ img { display: block; }
 .btn { display: block; text-align: center; text-decoration: none; font-weight: 800; font-size: 20px; padding: 19px; border-radius: 999px; background: var(--lime); color: var(--ink); box-shadow: 0 6px 0 #b9c84a; transition: transform .12s, box-shadow .12s; }
 .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b9c84a; }
 .btn.ghost { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.55); box-shadow: none; font-size: 16px; padding: 14px; }
-.note { font-size: 13px; color: rgba(255,255,255,.75); text-align: center; font-weight: 600; }
+.note { font-size: 13px; color: rgba(255,255,255,.88); text-align: center; font-weight: 600; }
 
 /* Cream bottom sheet */
 .sheet { background: var(--paper); color: var(--ink); padding: 46px 0 50px; margin-top: 10px; }
@@ -47,6 +47,8 @@ img { display: block; }
 .row img { width: 74px; flex: none; filter: drop-shadow(2px 5px 3px rgba(0,0,0,.25)); }
 .row p { font-size: 18px; font-weight: 600; line-height: 1.25; }
 .row p b { font-weight: 800; }
+
+.foot { display: inline-block; margin-top: 14px; padding: 10px 0; color: var(--ink); font-size: 16px; font-weight: 600; }
 
 /* Motion */
 .slap { opacity: 0; animation: slap .55s cubic-bezier(.2,1.4,.4,1) forwards; }

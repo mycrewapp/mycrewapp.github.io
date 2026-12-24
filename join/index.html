@@ -8,16 +8,24 @@
 <meta name="description" content="A friend invited you to MyCrew. Tap to join their crew.">
 <meta property="og:title" content="You're invited to MyCrew 👋">
 <meta property="og:description" content="Tap to join their crew and see when your friends are down to hang.">
-<meta property="og:image" content="/img/print-lake.jpg">
+<meta property="og:image" content="https://mycrewapp.github.io/img/print-lake.jpg">
 <link rel="stylesheet" href="/style.css">
 <style>
   .top { padding: 26px 0 34px; overflow: hidden; }
-  .collage { position: relative; height: 300px; margin: 8px 0 6px; }
-  .p1 { width: 210px; height: 170px; left: -4px; top: 34px; --r: -6deg; animation-delay: .15s; }
-  .p2 { width: 170px; height: 200px; right: -2px; top: 70px; --r: 5deg; animation-delay: .35s; }
+  .collage { position: relative; height: 236px; margin: 8px 0 6px; }
+  .p1 { width: 190px; height: 150px; left: -4px; top: 34px; --r: -6deg; animation-delay: .15s; }
+  .p2 { width: 150px; height: 164px; right: -2px; top: 58px; --r: 5deg; animation-delay: .35s; }
   .disco { width: 120px; right: 26px; top: -6px; --r: 8deg; }
   .tag { position: absolute; left: 22px; bottom: 6px; font-size: 17px; --r: -4deg; animation-delay: .6s; }
-  .ticket { --r: 1.5deg; margin: 26px 0 24px; animation-delay: 1.05s; }
+  /* the same card the app sends: "we saved you a spot" */
+  .spot { --r: -1.5deg; margin: 26px 0 26px; animation-delay: 1.05s; background: var(--lime); color: var(--ink); border-radius: 24px; padding: 22px; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  .spot h2 { font-size: 46px; font-weight: 800; letter-spacing: -2.2px; line-height: .92; }
+  .seats { display: flex; align-items: center; gap: 8px; margin: 18px 0; }
+  .seats span { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-weight: 800; font-size: 20px; background: var(--ink); color: var(--lime); }
+  .seats .me { width: 58px; height: 58px; border-radius: 17px; font-size: 18px; background: #FF8FC7; color: var(--ink); outline: 2px dashed var(--ink); outline-offset: -7px; transform: rotate(7deg); }
+  .spot b { display: block; font-size: 23px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; overflow-wrap: anywhere; }
+  .spot small { font-size: 15px; font-weight: 600; }
+  .poster { font-size: clamp(38px, 14vw, 58px); overflow-wrap: anywhere; }
   .actions { display: grid; gap: 12px; animation-delay: 1.25s; }
   .logo { position: absolute; left: 0; top: 0; font-size: 15px; --r: -5deg; z-index: 3; }
 </style>
@@ -40,14 +48,16 @@
     </h1>
     <svg class="marker draw" viewBox="0 0 230 18" aria-hidden="true"><path style="animation-delay:1.1s" d="M3 12 C 60 4, 120 16, 226 6"/></svg>
 
-    <div class="ticket slap" data-torn="21">
-      <div class="face" id="face">👋</div>
-      <div><b id="who">your friend</b><span id="what">wants to be friends on MyCrew</span></div>
+    <div class="spot slap">
+      <h2>we saved<br>you a spot</h2>
+      <div class="seats" aria-hidden="true"><span id="face">👋</span><span class="me">you</span></div>
+      <b id="what">friends on mycrew</b><small id="who">from your friend</small>
     </div>
 
     <div class="actions rise">
       <a class="btn" id="open" href="#">open in MyCrew</a>
-      <a class="btn ghost" href="/">get the app</a>
+      <p class="note">don't have mycrew yet? it's coming soon to the App Store. keep this link, it'll still work then.</p>
+      <a class="btn ghost" href="/">what's mycrew?</a>
       <p class="note">🔒 friends only. nobody can find you in public.</p>
     </div>
   </div>
@@ -60,7 +70,7 @@
     <div class="row reveal"><img src="/img/cut-phonehand.png" alt=""><p><b>see who's down</b> tonight, right on your home screen.</p></div>
     <div class="row reveal"><img src="/img/cut-pizza.png" alt=""><p><b>make a plan</b> in one tap. it's on when enough people say i'm in.</p></div>
     <div class="row reveal"><img src="/img/cut-polaroid.png" alt=""><p><b>weekly missions</b> with your crew, and every pic saved in one place.</p></div>
-    <a class="foot" href="/accessibility/">accessibility</a>
+    <a class="foot" href="/parents/">for parents</a> &nbsp; <a class="foot" href="/accessibility/">accessibility</a>
   </div>
 </section>
 
@@ -69,22 +79,21 @@
   // Reads the invite from the link: /join/?code=ABC123&from=handle&crew=friday-crew
   // Everything is shown as plain text, so an odd link can't break the page.
   var q = new URLSearchParams(location.search);
-  function clean(s) { return (s || "").replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 30); }
-  var from = clean(q.get("from")), crew = clean(q.get("crew"));
-  var first = from ? (from.split(/[._-]/)[0] || from) : "";
-  var name = first ? first.toLowerCase() : "";
-  var crewName = crew ? crew.split("-").filter(Boolean).map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" ") : "";
+  // Letters from any language are fine, everything else goes.
+  function clean(s) { return (s || "").replace(/[^\p{L}\p{N}._-]/gu, "").slice(0, 40); }
+  var from = clean(q.get("from")).toLowerCase(), crew = clean(q.get("crew")).toLowerCase();
+  var name = from.split(/[._-]/)[0] || from;
+  var crewName = crew.split("-").filter(Boolean).join(" ");
+  function put(id, text) { document.getElementById(id).textContent = text; }
   if (name) {
-    document.getElementById("l1").textContent = name;
-    document.getElementById("who").textContent = "@" + from;
-    document.getElementById("face").textContent = name.charAt(0).toUpperCase();
+    put("l1", name);
+    put("who", "from @" + from);
+    put("face", Array.from(name)[0]);
   }
   if (crewName) {
-    document.getElementById("l2").textContent = "wants you in";
-    document.getElementById("l3").textContent = crewName.toLowerCase() + ".";
-    document.getElementById("what").textContent = "invited you to join " + crewName;
-  } else if (name) {
-    document.getElementById("what").textContent = "wants to be friends on MyCrew";
+    put("l2", "wants you in");
+    put("l3", crewName + ".");
+    put("what", crewName);
   }
   // Opens MyCrew with the same invite if it's installed. The part after "#" (the crew's key) is passed on but never sent to this website.
   document.getElementById("open").href = "mycrew://join/" + location.search + location.hash;
